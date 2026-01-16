@@ -1,0 +1,30 @@
+databases:
+  - name: curb65-db
+    databaseName: curb65
+    user: curb65
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: curb65-api
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: curb65-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: PYTHON_VERSION
+        value: "3.11.4"
+      - key: GIGACHAT_CREDENTIALS
+        sync: false
